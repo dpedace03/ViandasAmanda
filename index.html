@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Amanda - Cambalache de Sabores | Viandas de la Semana</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts para replicar la tipografía manuscrita y legible del folleto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Lobster&family=Nunito:ital,wght@0,500;0,700;0,800;1,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bordo: {
+                            DEFAULT: '#7A0C18',
+                            dark: '#58060F',
+                            light: '#9E1423'
+                        },
+                        crema: {
+                            DEFAULT: '#FDF5E6',
+                            card: '#F9EEDB',
+                            border: '#E5CFAF'
+                        },
+                        dorado: {
+                            DEFAULT: '#F4C430',
+                            hover: '#E0B020'
+                        },
+                        texto: '#42080E'
+                    },
+                    fontFamily: {
+                        lobster: ['"Lobster"', 'cursive'],
+                        brush: ['"Caveat Brush"', 'cursive'],
+                        nunito: ['"Nunito"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bordo-dark text-texto font-nunito antialiased selection:bg-dorado selection:text-bordo-dark min-h-screen flex flex-col">
+
+    <!-- Fondo decorativo estilo madera/bordó -->
+    <div class="fixed inset-0 pointer-events-none opacity-20 bg-[radial-gradient(circle_at_center,_#9E1423_0%,_#3B0208_100%)] z-0"></div>
+
+    <!-- Barra Superior / Acceso Admin discreto y Carrito rápido -->
+    <header class="sticky top-0 z-40 bg-bordo-dark/95 backdrop-blur-md border-b border-dorado/30 shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-dorado text-lg"><i class="fa-solid fa-utensils"></i></span>
+                <span class="font-lobster text-white text-xl tracking-wide">La Amanda</span>
+            </div>
+            
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Botón Administrador -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btnAdminToggle" onclick="handleAdminClick()" class="text-xs sm:text-sm bg-bordo-light/80 hover:bg-bordo-light text-crema border border-dorado/40 px-3 py-1.5 rounded-full transition flex items-center gap-1.5 shadow">
+                    <i id="adminIcon" class="fa-solid fa-lock text-dorado"></i>
+                    <span id="adminBtnText">Admin</span>
+                </button>
+
+                <!-- Botón Carrito Header -->
+                <button onclick="toggleCartModal()" class="relative bg-dorado hover:bg-dorado-hover text-bordo-dark font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-full transition flex items-center gap-2 shadow-md">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="hidden sm:inline">Mi Pedido</span>
+                    <span id="headerCartCount" class="bg-bordo-dark text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL ADMINISTRADOR COMPLETO (PRECIOS + AGREGAR PRODUCTOS)            -->
+    <!-- ===================================================================== -->
+    <section id="adminPanelContainer" class="hidden relative z-30 max-w-4xl w-full mx-auto px-3 sm:px-6 pt-5">
+        <div class="bg-crema border-4 border-dorado rounded-3xl shadow-2xl overflow-hidden">
+            <!-- Cabecera del Panel Admin -->
+            <div class="bg-bordo-dark text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-dorado/40">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-screwdriver-wrench text-dorado text-lg"></i>
+                    <h2 class="font-lobster text-xl sm:text-2xl text-dorado tracking-wide">Panel de Administración</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openResetConfirmModal()" class="text-xs bg-red-900/80 hover:bg-red-800 text-crema border border-red-400/40 px-3 py-1.5 rounded-full transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left"></i> Restaurar originales
+                    </button>
+                    <button onclick="logoutAdmin()" class="text-xs bg-dorado hover:bg-dorado-hover text-bordo-dark font-extrabold px-3 py-1.5 rounded-full transition">
+                        Cerrar Admin
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pestañas de Navegación Admin -->
+            <div class="flex border-b-2 border-crema-border bg-crema-card">
+                <button id="tabBtnPrices" onclick="switchAdminTab('prices')" class="flex-1 py-3 px-4 font-extrabold text-sm sm:text-base text-bordo-dark bg-crema border-b-4 border-bordo flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-tags text-bordo"></i> Modificar Precios
+                </button>
+                <button id="tabBtnProducts" onclick="switchAdminTab('products')" class="flex-1 py-3 px-4 font-extrabold text-sm sm:text-base text-texto/70 hover:text-bordo-dark flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-plus-circle text-bordo"></i> Agregar / Gestionar Productos
+                </button>
+            </div>
+
+            <!-- CONTENIDO PESTAÑA 1: MODIFICAR PRECIOS -->
+            <div id="adminTabPrices" class="p-5 space-y-4">
+                <p class="text-xs sm:text-sm font-bold text-texto/80">Editá los valores de las promociones principales. Los cambios se guardan automáticamente.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-crema-border flex items-center justify-between">
+                        <label class="font-bold text-sm text-bordo-dark">Promo 3 Viandas:</label>
+                        <div class="flex items-center gap-1">
+                            <span class="font-extrabold text-bordo">$</span>
+                            <input id="adminInput_viandas3" type="number" step="500" class="w-28 bg-crema border-2 border-bordo/30 focus:border-bordo rounded-xl px-2.5 py-1.5 font-extrabold text-bordo-dark text-right outline-none" onchange="updatePrice('viandas3', this.value)">
+                        </div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-crema-border flex items-center justify-between">
+                        <label class="font-bold text-sm text-bordo-dark">Promo 5 Viandas:</label>
+                        <div class="flex items-center gap-1">
+                            <span class="font-extrabold text-bordo">$</span>
+                            <input id="adminInput_viandas5" type="number" step="500" class="w-28 bg-crema border-2 border-bordo/30 focus:border-bordo rounded-xl px-2.5 py-1.5 font-extrabold text-bordo-dark text-right outline-none" onchange="updatePrice('viandas5', this.value)">
+                        </div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-crema-border flex items-center justify-between">
+                        <label class="font-bold text-sm text-bordo-dark">Promo 3 Tartas:</label>
+                        <div class="flex items-center gap-1">
+                            <span class="font-extrabold text-bordo">$</span>
+                            <input id="adminInput_tartas3" type="number" step="500" class="w-28 bg-crema border-2 border-bordo/30 focus:border-bordo rounded-xl px-2.5 py-1.5 font-extrabold text-bordo-dark text-right outline-none" onchange="updatePrice('tartas3', this.value)">
+                        </div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border-2 border-crema-border flex items-center justify-between">
+                        <label class="font-bold text-sm text-bordo-dark">Docena Empanadas:</label>
+                        <div class="flex items-center gap-1">
+                            <span class="font-extrabold text-bordo">$</span>
+                            <input id="adminInput_empanadas12" type="number" step="500" class="w-28 bg-crema border-2 border-bordo/30 focus:border-bordo rounded-xl px-2.5 py-1.5 font-extrabold text-bordo-dark text-right outline-none" onchange="updatePrice('empanadas12', this.value)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENIDO PESTAÑA 2: AGREGAR / GESTIONAR PRODUCTOS -->
+            <div id="adminTabProducts" class="hidden p-5 space-y-5">
+                <form onsubmit="handleAddCustomProduct(event)" class="bg-white p-4 rounded-2xl border-2 border-crema-border space-y-3">
+                    <h3 class="font-lobster text-xl text-bordo-dark">Nuevo Producto / Sabor</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-extrabold text-bordo-dark mb-1">Sección existente *</label>
+                            <select id="newProdSection" required class="w-full bg-crema border-2 border-crema-border focus:border-bordo rounded-xl px-3 py-2 text-sm font-bold outline-none">
+                                <option value="viandas">Viandas de la semana</option>
+                                <option value="tartas">Tartas</option>
+                                <option value="empanadas">Empanadas</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-bordo-dark mb-1">Nombre del producto / sabor *</label>
+                            <input type="text" id="newProdName" required placeholder="Ej: Milanesas con puré" class="w-full bg-crema border-2 border-crema-border focus:border-bordo rounded-xl px-3 py-2 text-sm font-semibold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-bordo-dark mb-1">Precio individual (opcional)</label>
+                            <input type="number" id="newProdPrice" min="0" step="100" placeholder="0 = solo en combos" class="w-full bg-crema border-2 border-crema-border focus:border-bordo rounded-xl px-3 py-2 text-sm font-semibold outline-none">
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 items-end">
+                        <div class="w-full">
+                            <label class="block text-xs font-extrabold text-bordo-dark mb-1">Descripción o variedades (opcional)</label>
+                            <input type="text" id="newProdDesc" placeholder="Ej: Con guarnición a elección / Carne o pollo" class="w-full bg-crema border-2 border-crema-border focus:border-bordo rounded-xl px-3 py-2 text-sm font-semibold outline-none">
+                        </div>
+                        <button type="submit" class="w-full sm:w-auto shrink-0 bg-bordo hover:bg-bordo-light text-white font-extrabold px-5 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-plus"></i> Agregar Producto
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Listado de productos agregados por el admin -->
+                <div class="space-y-2">
+                    <h4 class="font-extrabold text-xs uppercase tracking-wider text-bordo-dark">Productos agregados por el administrador:</h4>
+                    <div id="adminCustomProductsList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                        <!-- Se llena con JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENIDO PRINCIPAL (Estilo Folleto "La Amanda") -->
+    <main class="relative z-10 flex-grow max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- ENCABEZADO / LOGO Y TÍTULO -->
+        <section class="flex flex-col md:flex-row items-center justify-between gap-6 pt-2">
+            <!-- Emblema Hexagonal / Etiqueta "La Amanda" -->
+            <div class="relative bg-bordo border-4 border-crema rounded-3xl px-8 py-4 shadow-[0_10px_25px_rgba(0,0,0,0.45)] transform -rotate-2 hover:rotate-0 transition duration-300 text-center max-w-xs w-full">
+                <div class="border border-crema/40 rounded-2xl px-4 py-2">
+                    <span class="block font-lobster text-white text-2xl leading-none -mb-1">La</span>
+                    <h1 class="font-lobster text-white text-5xl sm:text-6xl tracking-wide drop-shadow-md">Amanda</h1>
+                    <div class="my-1.5 border-t-2 border-dotted border-dorado/80"></div>
+                    <p class="font-lobster text-crema text-base sm:text-lg tracking-wider">cambalache de sabores</p>
+                </div>
+            </div>
+
+            <!-- Título "Viandas de la semana" -->
+            <div class="text-center md:text-right flex-1">
+                <div class="inline-block relative">
+                    <h2 class="font-lobster text-white text-5xl sm:text-6xl md:text-7xl drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)] leading-none">
+                        Viandas
+                    </h2>
+                    <p class="font-lobster text-white text-3xl sm:text-4xl md:text-5xl -mt-1 drop-shadow">
+                        de la semana
+                    </p>
+                    <!-- Subrayado dorado artesanal -->
+                    <svg class="w-full h-4 text-dorado mt-1" viewBox="0 0 200 12" fill="none" preserveAspectRatio="none">
+                        <path d="M4 9C60 2 140 2 196 8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                    <!-- Destellos decorativos -->
+                    <div class="hidden sm:flex flex-col gap-1 absolute -right-7 top-4 text-dorado">
+                        <span class="w-4 h-1 bg-dorado rounded-full transform -rotate-45"></span>
+                        <span class="w-5 h-1 bg-dorado rounded-full"></span>
+                        <span class="w-4 h-1 bg-dorado rounded-full transform rotate-45"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 1: VIANDAS PRINCIPALES -->
+        <section class="relative bg-crema rounded-[2rem] border-4 border-crema-border shadow-[0_12px_30px_rgba(0,0,0,0.45)] overflow-visible p-4 sm:p-7">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                
+                <!-- Imagen Izquierda: Canelones gratinados -->
+                <div class="md:col-span-5 flex flex-col items-center">
+                    <div class="relative w-full aspect-[4/3] md:aspect-square rounded-2xl overflow-hidden border-4 border-bordo/20 shadow-lg group">
+                        <img 
+                            src="https://images.unsplash.com/photo-1619895092538-128341789043?auto=format&fit=crop&w=800&q=80" 
+                            onerror="this.src='https://placehold.co/600x600/7A0C18/FDF5E6?text=Canelones+Gratinados'"
+                            alt="Canelones gratinados caseros con salsa y queso" 
+                            class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        >
+                        <div class="absolute bottom-2 left-2 bg-bordo-dark/90 text-dorado text-xs font-bold px-3 py-1 rounded-full shadow">
+                            <i class="fa-solid fa-fire-burner mr-1"></i> 100% Casero
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Listado de Platos de la Semana -->
+                <div class="md:col-span-7 space-y-3 text-texto">
+                    <ul class="space-y-2 text-base sm:text-lg font-bold">
+                        <li>
+                            <div class="flex flex-wrap items-baseline gap-1.5">
+                                <span class="text-bordo text-xl">•</span>
+                                <span class="font-lobster text-2xl text-bordo-dark">Canelones:</span>
+                                <span class="text-sm sm:text-base italic font-extrabold text-bordo">(2 opciones para elegir)</span>
+                            </div>
+                            <ul class="pl-7 mt-1 space-y-0.5 text-sm sm:text-base font-bold text-texto/90">
+                                <li>• Verdura, jamón y ricota</li>
+                                <li>• Calabaza y muzzarella</li>
+                            </ul>
+                        </li>
+
+                        <li class="flex items-center gap-2">
+                            <span class="text-bordo text-xl">•</span>
+                            <span>Souflé de zapallito</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-bordo text-xl">•</span>
+                            <span>Pata y muslo a la portuguesa</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-bordo text-xl">•</span>
+                            <span>Wok de verduras con pollo</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-bordo text-xl">•</span>
+                            <span>Bifes a la criolla</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="text-bordo text-xl">•</span>
+                            <span>Pollo a la aceituna</span>
+                        </li>
+
+                        <li class="pt-2 border-t-2 border-bordo/20">
+                            <div class="flex flex-wrap items-baseline gap-1.5">
+                                <span class="text-bordo text-xl">•</span>
+                                <span class="font-lobster text-2xl text-bordo-dark">Tortillas:</span>
+                                <span class="text-sm sm:text-base italic font-extrabold text-bordo">(2 opciones para elegir)</span>
+                            </div>
+                            <div class="pl-7 mt-0.5 flex gap-6 text-sm sm:text-base font-bold">
+                                <span>• Papa</span>
+                                <span>• Zapallito</span>
+                            </div>
+                        </li>
+
+                        <li class="flex items-center gap-2">
+                            <span class="text-bordo text-xl">•</span>
+                            <span>Pan de carne</span>
+                        </li>
+
+                        <!-- Contenedor dinámico para nuevas viandas agregadas por el Admin -->
+                        <div id="customViandasMenuContainer" class="space-y-2 pt-1"></div>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- BOTONES DE PROMOS DE VIANDAS (3x y 5x) -->
+            <div class="mt-6 pt-4 border-t border-bordo/15 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                
+                <!-- Promo 3 Viandas -->
+                <div class="bg-bordo rounded-full p-2 pl-5 pr-2.5 flex items-center justify-between shadow-lg border-2 border-crema">
+                    <div class="flex items-center gap-2">
+                        <span class="font-lobster text-white text-2xl sm:text-3xl">3 x</span>
+                        <div id="priceDisplay_viandas3" class="font-lobster text-dorado text-2xl sm:text-3xl tracking-wide">$36.000</div>
+                        <input id="priceInput_viandas3" type="number" step="500" class="hidden w-28 bg-crema text-bordo-dark font-bold rounded-lg px-2 py-1 text-lg" onchange="updatePrice('viandas3', this.value)">
+                    </div>
+                    <button onclick="openBuilderModal('viandas3')" class="bg-dorado hover:bg-dorado-hover active:scale-95 text-bordo-dark font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full transition shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Elegir 3
+                    </button>
+                </div>
+
+                <!-- Promo 5 Viandas -->
+                <div class="bg-bordo rounded-full p-2 pl-5 pr-2.5 flex items-center justify-between shadow-lg border-2 border-crema">
+                    <div class="flex items-center gap-2">
+                        <span class="font-lobster text-white text-2xl sm:text-3xl">5 x</span>
+                        <div id="priceDisplay_viandas5" class="font-lobster text-dorado text-2xl sm:text-3xl tracking-wide">$55.000</div>
+                        <input id="priceInput_viandas5" type="number" step="500" class="hidden w-28 bg-crema text-bordo-dark font-bold rounded-lg px-2 py-1 text-lg" onchange="updatePrice('viandas5', this.value)">
+                    </div>
+                    <button onclick="openBuilderModal('viandas5')" class="bg-dorado hover:bg-dorado-hover active:scale-95 text-bordo-dark font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full transition shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Elegir 5
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: TARTAS Y EMPANADAS (2 Columnas) -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+
+            <!-- TARJETA TARTAS -->
+            <div class="relative bg-crema rounded-[2rem] border-4 border-crema-border shadow-[0_12px_25px_rgba(0,0,0,0.4)] p-5 pt-7 flex flex-col justify-between mt-3 md:mt-0">
+                <!-- Etiqueta Título Flotante -->
+                <div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-bordo text-white font-lobster text-2xl sm:text-3xl px-8 py-1 rounded-full shadow-md border-2 border-crema">
+                    Tartas:
+                </div>
+
+                <div>
+                    <div class="grid grid-cols-12 gap-3 items-center my-2">
+                        <!-- Foto Tarta -->
+                        <div class="col-span-5">
+                            <div class="aspect-square rounded-2xl overflow-hidden border-2 border-bordo/20 shadow">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=500&q=80" 
+                                    onerror="this.src='https://placehold.co/400x400/7A0C18/FDF5E6?text=Tarta+Casera'"
+                                    alt="Tarta casera de acelga y queso" 
+                                    class="w-full h-full object-cover"
+                                >
+                            </div>
+                        </div>
+                        <!-- Sabores Tartas -->
+                        <div class="col-span-7">
+                            <p id="tartasSaboresText" class="text-sm sm:text-base font-bold leading-snug text-texto">
+                                Acelga, zapallito, calabaza, brócoli, puerro, choclo, jamón y queso, tomate y muzzarella, berenjena.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Contenedor dinámico para tartas con precio individual -->
+                    <div id="customTartasIndividualContainer" class="space-y-1.5 mt-2"></div>
+                </div>
+
+                <!-- Precio y Acción Tartas -->
+                <div class="mt-4 bg-bordo rounded-full p-2 pl-5 pr-2.5 flex items-center justify-between shadow-md">
+                    <div class="flex items-center gap-2">
+                        <span class="font-lobster text-white text-xl sm:text-2xl">3 x</span>
+                        <div id="priceDisplay_tartas3" class="font-lobster text-dorado text-xl sm:text-2xl">$22.500</div>
+                        <input id="priceInput_tartas3" type="number" step="500" class="hidden w-24 bg-crema text-bordo-dark font-bold rounded-lg px-2 py-0.5 text-base" onchange="updatePrice('tartas3', this.value)">
+                    </div>
+                    <button onclick="openBuilderModal('tartas3')" class="bg-dorado hover:bg-dorado-hover active:scale-95 text-bordo-dark font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-full transition shadow">
+                        <i class="fa-solid fa-plus mr-1"></i> Armar 3
+                    </button>
+                </div>
+            </div>
+
+            <!-- TARJETA EMPANADAS -->
+            <div class="relative bg-crema rounded-[2rem] border-4 border-crema-border shadow-[0_12px_25px_rgba(0,0,0,0.4)] p-5 pt-7 flex flex-col justify-between mt-3 md:mt-0">
+                <!-- Etiqueta Título Flotante -->
+                <div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-bordo text-white font-lobster text-2xl sm:text-3xl px-8 py-1 rounded-full shadow-md border-2 border-crema">
+                    Empanadas:
+                </div>
+
+                <div>
+                    <div class="grid grid-cols-12 gap-3 items-center my-2">
+                        <!-- Sabores Empanadas -->
+                        <div class="col-span-7">
+                            <p id="empanadasSaboresText" class="text-sm sm:text-base font-bold leading-snug text-texto">
+                                Carne, pollo, bondiola, jamón y queso, verdura y salsa blanca, tomate y muzzarella, choclo y muzzarella, cebolla y muzzarella.
+                            </p>
+                        </div>
+                        <!-- Foto Empanadas -->
+                        <div class="col-span-5">
+                            <div class="aspect-square rounded-2xl overflow-hidden border-2 border-bordo/20 shadow">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=500&q=80" 
+                                    onerror="this.src='https://placehold.co/400x400/7A0C18/FDF5E6?text=Empanadas+Criollas'"
+                                    alt="Empanadas criollas doradas al horno" 
+                                    class="w-full h-full object-cover"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contenedor dinámico para empanadas con precio individual -->
+                    <div id="customEmpanadasIndividualContainer" class="space-y-1.5 mt-2"></div>
+                </div>
+
+                <!-- Precio y Acción Empanadas -->
+                <div class="mt-4 bg-bordo rounded-full p-2 pl-4 pr-2.5 flex items-center justify-between shadow-md">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-lobster text-white text-lg sm:text-xl">La docena</span>
+                        <div id="priceDisplay_empanadas12" class="font-lobster text-dorado text-xl sm:text-2xl">$28.000</div>
+                        <input id="priceInput_empanadas12" type="number" step="500" class="hidden w-24 bg-crema text-bordo-dark font-bold rounded-lg px-2 py-0.5 text-base" onchange="updatePrice('empanadas12', this.value)">
+                    </div>
+                    <button onclick="openBuilderModal('empanadas12')" class="bg-dorado hover:bg-dorado-hover active:scale-95 text-bordo-dark font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-full transition shadow">
+                        <i class="fa-solid fa-plus mr-1"></i> Armar 12
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- BANNER INFERIOR: ENTREGAS Y WHATSAPP -->
+        <footer class="bg-bordo rounded-3xl border-2 border-dorado/40 p-5 sm:p-6 shadow-xl text-white">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6 divide-y md:divide-y-0 md:divide-x divide-crema/30">
+                
+                <!-- Fecha de entrega -->
+                <div class="flex items-center gap-4 w-full md:w-1/2 justify-center">
+                    <div class="text-4xl sm:text-5xl text-crema">
+                        <i class="fa-regular fa-calendar-days"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm sm:text-base font-bold text-crema/90 italic">Entregas a partir del</p>
+                        <p class="font-lobster text-3xl sm:text-4xl text-dorado tracking-wide">miércoles 2/12</p>
+                    </div>
+                </div>
+
+                <!-- Contacto WhatsApp directo -->
+                <div class="flex items-center gap-4 w-full md:w-1/2 justify-center pt-4 md:pt-0 md:pl-6">
+                    <a href="https://wa.me/5491140467347?text=Hola%20La%20Amanda!%20Quisiera%20hacer%20una%20consulta%20por%20las%20viandas%20de%20la%20semana." target="_blank" class="flex items-center gap-3.5 group">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center text-3xl shadow-lg group-hover:scale-110 transition">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm sm:text-base font-bold text-crema/90 italic">Pedidos por wsp</p>
+                            <p class="font-extrabold text-2xl sm:text-3xl tracking-tight text-white group-hover:text-dorado transition">11 4046 7347</p>
+                        </div>
+                    </a>
+                </div>
+
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- BOTÓN FLOTANTE INFERIOR DE CARRITO (Para fácil acceso en celular) -->
+    <div id="floatingCartBar" class="hidden fixed bottom-4 left-4 right-4 z-40 max-w-md mx-auto">
+        <button onclick="toggleCartModal()" class="w-full bg-dorado hover:bg-dorado-hover text-bordo-dark font-extrabold py-3.5 px-6 rounded-full shadow-[0_8px_25px_rgba(0,0,0,0.6)] border-2 border-bordo-dark flex items-center justify-between transition transform hover:-translate-y-0.5">
+            <div class="flex items-center gap-2.5">
+                <span class="bg-bordo-dark text-white w-7 h-7 rounded-full flex items-center justify-center text-sm" id="floatCartCount">0</span>
+                <span class="text-base">Ver mi pedido</span>
+            </div>
+            <span class="font-lobster text-xl" id="floatCartTotal">$0</span>
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: SELECTOR DE SABORES PARA ARMAR EL COMBO                      -->
+    <!-- ===================================================================== -->
+    <div id="builderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-crema border-4 border-bordo rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+            
+            <!-- Cabecera Modal -->
+            <div class="bg-bordo text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 id="builderTitle" class="font-lobster text-2xl sm:text-3xl text-dorado">Armá tu Promo</h3>
+                    <p id="builderSubtitle" class="text-xs sm:text-sm text-crema/90 font-semibold">Seleccioná tus opciones favoritas</p>
+                </div>
+                <button onclick="closeBuilderModal()" class="w-9 h-9 rounded-full bg-bordo-dark hover:bg-bordo-light text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Contador de progreso -->
+            <div class="bg-crema-card px-5 py-2.5 border-b border-crema-border flex items-center justify-between">
+                <span class="text-sm font-extrabold text-bordo-dark">Seleccionados:</span>
+                <span id="builderCounterBadge" class="bg-bordo text-white font-bold text-sm px-3 py-1 rounded-full">0 / 3</span>
+            </div>
+
+            <!-- Lista de opciones con contadores +/- -->
+            <div id="builderOptionsList" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-grow">
+                <!-- Se llena dinámicamente con JS -->
+            </div>
+
+            <!-- Pie Modal -->
+            <div class="p-4 bg-crema-card border-t border-crema-border flex items-center justify-between gap-3">
+                <div>
+                    <span class="block text-xs font-bold text-texto/70">Precio del combo</span>
+                    <span id="builderPriceTag" class="font-lobster text-2xl text-bordo">$36.000</span>
+                </div>
+                <button id="btnConfirmCombo" onclick="confirmComboToCart()" disabled class="bg-bordo disabled:opacity-40 disabled:cursor-not-allowed hover:bg-bordo-light text-white font-extrabold px-6 py-3 rounded-full shadow-lg transition flex items-center gap-2">
+                    <i class="fa-solid fa-cart-plus"></i> Agregar al carrito
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: CARRITO DE COMPRAS Y ENVÍO POR WHATSAPP                      -->
+    <!-- ===================================================================== -->
+    <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-crema border-4 border-bordo rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <!-- Cabecera Carrito -->
+            <div class="bg-bordo text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-cart-shopping text-dorado text-2xl"></i>
+                    <h3 class="font-lobster text-2xl sm:text-3xl">Tu Pedido</h3>
+                </div>
+                <button onclick="toggleCartModal()" class="w-9 h-9 rounded-full bg-bordo-dark hover:bg-bordo-light text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Cuerpo del Carrito -->
+            <div class="p-4 sm:p-5 overflow-y-auto flex-grow space-y-4">
+                <div id="cartItemsContainer" class="space-y-3">
+                    <!-- Items del carrito -->
+                </div>
+
+                <!-- Datos del cliente para el pedido -->
+                <div id="customerForm" class="hidden pt-3 border-t-2 border-bordo/15 space-y-3">
+                    <h4 class="font-extrabold text-bordo-dark text-sm uppercase tracking-wider">Datos para la entrega</h4>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Tu Nombre *</label>
+                        <input type="text" id="custName" placeholder="Ej: María García" class="w-full bg-white border-2 border-crema-border focus:border-bordo rounded-xl px-3 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Dirección o Barrio (opcional)</label>
+                        <input type="text" id="custAddress" placeholder="Ej: Av. Rivadavia 1234 / Retiro en local" class="w-full bg-white border-2 border-crema-border focus:border-bordo rounded-xl px-3 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Aclaraciones (opcional)</label>
+                        <input type="text" id="custNotes" placeholder="Ej: Sin sal, timbre 4B, etc." class="w-full bg-white border-2 border-crema-border focus:border-bordo rounded-xl px-3 py-2 text-sm outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total y Botón Enviar WhatsApp -->
+            <div id="cartFooter" class="hidden p-4 bg-crema-card border-t border-crema-border space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-base text-texto">Total estimado:</span>
+                    <span id="cartModalTotal" class="font-lobster text-3xl text-bordo">$0</span>
+                </div>
+                <button onclick="sendOrderToWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-extrabold py-3.5 px-5 rounded-full shadow-lg flex items-center justify-center gap-2.5 text-base transition transform active:scale-95">
+                    <i class="fa-brands fa-whatsapp text-2xl"></i>
+                    <span>Enviar Pedido por WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: ACCESO ADMINISTRADOR (PIN)                                   -->
+    <!-- ===================================================================== -->
+    <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-crema border-4 border-bordo rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-14 h-14 bg-bordo text-dorado rounded-full flex items-center justify-center text-2xl mx-auto shadow">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h3 class="font-lobster text-3xl text-bordo-dark">Acceso Administrador</h3>
+            <p class="text-sm font-semibold text-texto/80">Ingresá el PIN para modificar los precios de las promos.</p>
+            
+            <input type="password" id="adminPinInput" maxlength="6" placeholder="••••" class="w-40 mx-auto block text-center tracking-[0.5em] font-extrabold text-2xl bg-white border-2 border-bordo/40 focus:border-bordo rounded-xl py-2 outline-none">
+            
+            <p id="pinErrorMsg" class="hidden text-xs font-bold text-red-600">PIN incorrecto. Intentá nuevamente.</p>
+            <p class="text-[11px] text-texto/60 bg-crema-card py-1 px-2 rounded-lg">PIN de prueba por defecto: <strong>1234</strong></p>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeAdminPinModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-texto font-bold py-2.5 rounded-full text-sm transition">Cancelar</button>
+                <button onclick="verifyAdminPin()" class="flex-1 bg-bordo hover:bg-bordo-light text-white font-bold py-2.5 rounded-full text-sm transition shadow">Ingresar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: CONFIRMAR RESTAURACIÓN DE VALORES ORIGINALES                 -->
+    <!-- ===================================================================== -->
+    <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-crema border-4 border-bordo rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-14 h-14 bg-red-100 text-red-700 rounded-full flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-lobster text-2xl text-bordo-dark">¿Restaurar valores originales?</h3>
+            <p class="text-sm font-semibold text-texto/80">Se restablecerán los precios del folleto base y se eliminarán los productos personalizados que hayas agregado.</p>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeResetConfirmModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-texto font-bold py-2.5 rounded-full text-sm transition">Cancelar</button>
+                <button onclick="executeResetDefaults()" class="flex-1 bg-red-700 hover:bg-red-800 text-white font-bold py-2.5 rounded-full text-sm transition shadow">Sí, restaurar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN PERSONALIZADO (Sin usar alert) -->
+    <div id="toastNotification" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-bordo-dark text-white border-2 border-dorado px-5 py-2.5 rounded-full shadow-2xl font-bold text-sm flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-dorado"></i>
+        <span id="toastText">Mensaje</span>
+    </div>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // ==========================================
+        // 1. CONFIGURACIÓN Y ESTADO DE DATOS
+        // ==========================================
+        const WHATSAPP_NUMBER = "5491140467347";
+        const ADMIN_PIN = "1234";
+        let isAdmin = false;
+
+        // Precios por defecto (se sincronizan con localStorage)
+        const defaultPrices = {
+            viandas3: 36000,
+            viandas5: 55000,
+            tartas3: 22500,
+            empanadas12: 28000
+        };
+
+        let prices = JSON.parse(localStorage.getItem('laAmanda_prices')) || { ...defaultPrices };
+        let customProducts = JSON.parse(localStorage.getItem('laAmanda_customProducts')) || [];
+
+        // Definición de opciones base exactas de la imagen
+        const BASE_OPTIONS = {
+            viandas: [
+                "Canelones de verdura, jamón y ricota",
+                "Canelones de calabaza y muzzarella",
+                "Souflé de zapallito",
+                "Pata y muslo a la portuguesa",
+                "Wok de verduras con pollo",
+                "Bifes a la criolla",
+                "Pollo a la aceituna",
+                "Tortilla de papa",
+                "Tortilla de zapallito",
+                "Pan de carne"
+            ],
+            tartas: [
+                "Acelga",
+                "Zapallito",
+                "Calabaza",
+                "Brócoli",
+                "Puerro",
+                "Choclo",
+                "Jamón y queso",
+                "Tomate y muzzarella",
+                "Berenjena"
+            ],
+            empanadas: [
+                "Carne",
+                "Pollo",
+                "Bondiola",
+                "Jamón y queso",
+                "Verdura y salsa blanca",
+                "Tomate y muzzarella",
+                "Choclo y muzzarella",
+                "Cebolla y muzzarella"
+            ]
+        };
+
+        const CATALOG_META = {
+            viandas3: {
+                title: "Promo 3 Viandas",
+                subtitle: "Elegí exactamente 3 viandas de la semana",
+                requiredCount: 3,
+                section: "viandas"
+            },
+            viandas5: {
+                title: "Promo 5 Viandas",
+                subtitle: "Elegí exactamente 5 viandas de la semana",
+                requiredCount: 5,
+                section: "viandas"
+            },
+            tartas3: {
+                title: "Promo 3 Tartas",
+                subtitle: "Elegí 3 sabores de tartas caseras",
+                requiredCount: 3,
+                section: "tartas"
+            },
+            empanadas12: {
+                title: "Docena de Empanadas",
+                subtitle: "Armá tu docena (12 unidades en total)",
+                requiredCount: 12,
+                section: "empanadas"
+            }
+        };
+
+        const SECTION_LABELS = {
+            viandas: "Viandas de la semana",
+            tartas: "Tartas",
+            empanadas: "Empanadas"
+        };
+
+        let cart = [];
+        let currentBuilderKey = null;
+        let currentSelections = {};
+
+        // Obtener opciones combinadas (base + personalizadas) por sección
+        function getOptionsForSection(section) {
+            const customNames = customProducts
+                .filter(p => p.section === section)
+                .map(p => p.name);
+            return [...BASE_OPTIONS[section], ...customNames];
+        }
+
+        // Formatear moneda argentina ($36.000)
+        function formatARS(num) {
+            return "$" + Number(num).toLocaleString('es-AR');
+        }
+
+        // Mostrar notificación suave
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        // ==========================================
+        // 2. GESTIÓN DE PRECIOS, PRODUCTOS Y ADMIN
+        // ==========================================
+        function renderPrices() {
+            Object.keys(prices).forEach(key => {
+                const displayEl = document.getElementById(`priceDisplay_${key}`);
+                const inputEl = document.getElementById(`priceInput_${key}`);
+                const adminPanelInput = document.getElementById(`adminInput_${key}`);
+                if (displayEl) displayEl.textContent = formatARS(prices[key]);
+                if (inputEl) inputEl.value = prices[key];
+                if (adminPanelInput) adminPanelInput.value = prices[key];
+            });
+        }
+
+        function renderCustomProductsInMenu() {
+            // 1. Renderizar en sección VIANDAS
+            const viandasContainer = document.getElementById('customViandasMenuContainer');
+            viandasContainer.innerHTML = '';
+            const customViandas = customProducts.filter(p => p.section === 'viandas');
+
+            customViandas.forEach(prod => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "flex flex-wrap items-center justify-between gap-2 bg-crema-card/80 px-3 py-1.5 rounded-xl border border-bordo/15";
+                itemDiv.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <span class="text-bordo text-xl leading-none">•</span>
+                        <div>
+                            <span class="font-extrabold text-bordo-dark">${prod.name}</span>
+                            ${prod.desc ? `<span class="block text-xs text-texto/80 font-semibold">${prod.desc}</span>` : ''}
+                        </div>
+                    </div>
+                    ${prod.price > 0 ? `
+                        <div class="flex items-center gap-2 ml-auto">
+                            <span class="font-lobster text-lg text-bordo">${formatARS(prod.price)}</span>
+                            <button onclick="addSingleProductToCart('${prod.id}')" class="bg-bordo hover:bg-bordo-light text-white text-xs font-extrabold px-3 py-1 rounded-full shadow transition">
+                                + Agregar
+                            </button>
+                        </div>
+                    ` : `<span class="text-[11px] font-bold text-bordo/70 italic">Incluido en combos</span>`}
+                `;
+                viandasContainer.appendChild(itemDiv);
+            });
+
+            // 2. Renderizar en sección TARTAS
+            const customTartas = customProducts.filter(p => p.section === 'tartas');
+            const tartasTextEl = document.getElementById('tartasSaboresText');
+            const allTartasSabores = [...BASE_OPTIONS.tartas, ...customTartas.map(p => p.name)];
+            tartasTextEl.textContent = allTartasSabores.join(', ') + '.';
+
+            const tartasIndContainer = document.getElementById('customTartasIndividualContainer');
+            tartasIndContainer.innerHTML = '';
+            customTartas.filter(p => p.price > 0 || p.desc).forEach(prod => {
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between gap-2 bg-crema-card px-3 py-1.5 rounded-xl border border-bordo/15 text-xs";
+                row.innerHTML = `
+                    <div>
+                        <span class="font-extrabold text-bordo-dark">${prod.name}</span>
+                        ${prod.desc ? `<span class="block text-[11px] text-texto/75">${prod.desc}</span>` : ''}
+                    </div>
+                    ${prod.price > 0 ? `
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="font-lobster text-base text-bordo">${formatARS(prod.price)}</span>
+                            <button onclick="addSingleProductToCart('${prod.id}')" class="bg-bordo hover:bg-bordo-light text-white font-extrabold px-2.5 py-1 rounded-full transition">+ Agregar</button>
+                        </div>
+                    ` : ''}
+                `;
+                tartasIndContainer.appendChild(row);
+            });
+
+            // 3. Renderizar en sección EMPANADAS
+            const customEmpanadas = customProducts.filter(p => p.section === 'empanadas');
+            const empTextEl = document.getElementById('empanadasSaboresText');
+            const allEmpSabores = [...BASE_OPTIONS.empanadas, ...customEmpanadas.map(p => p.name)];
+            empTextEl.textContent = allEmpSabores.join(', ') + '.';
+
+            const empIndContainer = document.getElementById('customEmpanadasIndividualContainer');
+            empIndContainer.innerHTML = '';
+            customEmpanadas.filter(p => p.price > 0 || p.desc).forEach(prod => {
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between gap-2 bg-crema-card px-3 py-1.5 rounded-xl border border-bordo/15 text-xs";
+                row.innerHTML = `
+                    <div>
+                        <span class="font-extrabold text-bordo-dark">${prod.name}</span>
+                        ${prod.desc ? `<span class="block text-[11px] text-texto/75">${prod.desc}</span>` : ''}
+                    </div>
+                    ${prod.price > 0 ? `
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="font-lobster text-base text-bordo">${formatARS(prod.price)}</span>
+                            <button onclick="addSingleProductToCart('${prod.id}')" class="bg-bordo hover:bg-bordo-light text-white font-extrabold px-2.5 py-1 rounded-full transition">+ Agregar</button>
+                        </div>
+                    ` : ''}
+                `;
+                empIndContainer.appendChild(row);
+            });
+        }
+
+        function renderAdminProductsList() {
+            const listEl = document.getElementById('adminCustomProductsList');
+            if (!listEl) return;
+
+            if (customProducts.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-texto/60 italic bg-white p-3 rounded-xl border border-crema-border text-center">Aún no agregaste productos nuevos. Usá el formulario de arriba para sumar opciones a cualquier sección.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            customProducts.forEach(prod => {
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between gap-2 bg-white p-2.5 px-3.5 rounded-xl border border-crema-border shadow-sm";
+                row.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-extrabold uppercase bg-bordo text-dorado px-2 py-0.5 rounded-full">${SECTION_LABELS[prod.section]}</span>
+                            <span class="font-extrabold text-sm text-bordo-dark">${prod.name}</span>
+                        </div>
+                        <p class="text-xs text-texto/75 mt-0.5">
+                            ${prod.desc ? prod.desc + ' • ' : ''}
+                            <strong>${prod.price > 0 ? `Precio unidad: ${formatARS(prod.price)}` : 'Solo disponible en combos'}</strong>
+                        </p>
+                    </div>
+                    <button onclick="deleteCustomProduct('${prod.id}')" title="Eliminar producto" class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-trash-can"></i> Eliminar
+                    </button>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        function handleAddCustomProduct(e) {
+            e.preventDefault();
+            const section = document.getElementById('newProdSection').value;
+            const name = document.getElementById('newProdName').value.trim();
+            const desc = document.getElementById('newProdDesc').value.trim();
+            const rawPrice = parseInt(document.getElementById('newProdPrice').value, 10);
+            const price = (!isNaN(rawPrice) && rawPrice > 0) ? rawPrice : 0;
+
+            if (!name) return;
+
+            const newProd = {
+                id: 'prod_' + Date.now(),
+                section,
+                name,
+                desc,
+                price
+            };
+
+            customProducts.push(newProd);
+            localStorage.setItem('laAmanda_customProducts', JSON.stringify(customProducts));
+
+            // Limpiar campos
+            document.getElementById('newProdName').value = '';
+            document.getElementById('newProdDesc').value = '';
+            document.getElementById('newProdPrice').value = '';
+
+            renderCustomProductsInMenu();
+            renderAdminProductsList();
+            showToast(`"${name}" agregado a ${SECTION_LABELS[section]}`);
+        }
+
+        function deleteCustomProduct(prodId) {
+            customProducts = customProducts.filter(p => p.id !== prodId);
+            localStorage.setItem('laAmanda_customProducts', JSON.stringify(customProducts));
+            renderCustomProductsInMenu();
+            renderAdminProductsList();
+            showToast("Producto eliminado correctamente");
+        }
+
+        function switchAdminTab(tab) {
+            const tabPrices = document.getElementById('adminTabPrices');
+            const tabProducts = document.getElementById('adminTabProducts');
+            const btnPrices = document.getElementById('tabBtnPrices');
+            const btnProducts = document.getElementById('tabBtnProducts');
+
+            if (tab === 'prices') {
+                tabPrices.classList.remove('hidden');
+                tabProducts.classList.add('hidden');
+                btnPrices.className = "flex-1 py-3 px-4 font-extrabold text-sm sm:text-base text-bordo-dark bg-crema border-b-4 border-bordo flex items-center justify-center gap-2 transition";
+                btnProducts.className = "flex-1 py-3 px-4 font-extrabold text-sm sm:text-base text-texto/70 hover:text-bordo-dark flex items-center justify-center gap-2 transition";
+            } else {
+                tabPrices.classList.add('hidden');
+                tabProducts.classList.remove('hidden');
+                btnProducts.className = "flex-1 py-3 px-4 font-extrabold text-sm sm:text-base text-bordo-dark bg-crema border-b-4 border-bordo flex items-center justify-center gap-2 transition";
+                btnPrices.className = "flex-1 py-3 px-4 font-extrabold text-sm sm:text-base text-texto/70 hover:text-bordo-dark flex items-center justify-center gap-2 transition";
+                renderAdminProductsList();
+            }
+        }
+
+        function handleAdminClick() {
+            if (isAdmin) {
+                logoutAdmin();
+            } else {
+                document.getElementById('adminPinInput').value = '';
+                document.getElementById('pinErrorMsg').classList.add('hidden');
+                document.getElementById('adminPinModal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+            }
+        }
+
+        function closeAdminPinModal() {
+            document.getElementById('adminPinModal').classList.add('hidden');
+        }
+
+        function verifyAdminPin() {
+            const entered = document.getElementById('adminPinInput').value.trim();
+            if (entered === ADMIN_PIN) {
+                isAdmin = true;
+                closeAdminPinModal();
+                enableAdminModeUI();
+                showToast("Modo Administrador activado");
+            } else {
+                document.getElementById('pinErrorMsg').classList.remove('hidden');
+            }
+        }
+
+        // Permitir Enter en el input del PIN
+        document.getElementById('adminPinInput').addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') verifyAdminPin();
+        });
+
+        function enableAdminModeUI() {
+            document.getElementById('adminPanelContainer').classList.remove('hidden');
+            document.getElementById('adminIcon').className = "fa-solid fa-lock-open text-dorado";
+            document.getElementById('adminBtnText').textContent = "Admin Activo";
+
+            Object.keys(prices).forEach(key => {
+                document.getElementById(`priceDisplay_${key}`).classList.add('hidden');
+                document.getElementById(`priceInput_${key}`).classList.remove('hidden');
+            });
+            renderPrices();
+            renderAdminProductsList();
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            document.getElementById('adminPanelContainer').classList.add('hidden');
+            document.getElementById('adminIcon').className = "fa-solid fa-lock text-dorado";
+            document.getElementById('adminBtnText').textContent = "Admin";
+
+            Object.keys(prices).forEach(key => {
+                document.getElementById(`priceDisplay_${key}`).classList.remove('hidden');
+                document.getElementById(`priceInput_${key}`).classList.add('hidden');
+            });
+            renderPrices();
+            showToast("Cambios guardados. Modo Admin cerrado.");
+        }
+
+        function updatePrice(key, newValue) {
+            const parsed = parseInt(newValue, 10);
+            if (!isNaN(parsed) && parsed >= 0) {
+                prices[key] = parsed;
+                localStorage.setItem('laAmanda_prices', JSON.stringify(prices));
+                renderPrices();
+                updateCartUI();
+                showToast("Precio actualizado correctamente");
+            }
+        }
+
+        function openResetConfirmModal() {
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+        }
+
+        function executeResetDefaults() {
+            prices = { ...defaultPrices };
+            customProducts = [];
+            localStorage.setItem('laAmanda_prices', JSON.stringify(prices));
+            localStorage.setItem('laAmanda_customProducts', JSON.stringify(customProducts));
+            renderPrices();
+            renderCustomProductsInMenu();
+            renderAdminProductsList();
+            updateCartUI();
+            closeResetConfirmModal();
+            showToast("Valores originales restaurados");
+        }
+
+        // ==========================================
+        // 3. CONSTRUCTOR DE COMBOS (MODAL SABORES)
+        // ==========================================
+        function openBuilderModal(promoKey) {
+            currentBuilderKey = promoKey;
+            currentSelections = {};
+            const meta = CATALOG_META[promoKey];
+
+            document.getElementById('builderTitle').textContent = meta.title;
+            document.getElementById('builderSubtitle').textContent = meta.subtitle;
+            document.getElementById('builderPriceTag').textContent = formatARS(prices[promoKey]);
+
+            renderBuilderOptions();
+            document.getElementById('builderModal').classList.remove('hidden');
+        }
+
+        function closeBuilderModal() {
+            document.getElementById('builderModal').classList.add('hidden');
+        }
+
+        function getTotalSelectedInBuilder() {
+            return Object.values(currentSelections).reduce((acc, val) => acc + val, 0);
+        }
+
+        function changeOptionQty(optionName, delta) {
+            const meta = CATALOG_META[currentBuilderKey];
+            const currentTotal = getTotalSelectedInBuilder();
+            const currentQty = currentSelections[optionName] || 0;
+
+            if (delta > 0 && currentTotal >= meta.requiredCount) {
+                showToast(`Ya completaste las ${meta.requiredCount} unidades`);
+                return;
+            }
+            if (delta < 0 && currentQty <= 0) return;
+
+            const newQty = currentQty + delta;
+            if (newQty === 0) {
+                delete currentSelections[optionName];
+            } else {
+                currentSelections[optionName] = newQty;
+            }
+            renderBuilderOptions();
+        }
+
+        function renderBuilderOptions() {
+            const meta = CATALOG_META[currentBuilderKey];
+            const optionsList = getOptionsForSection(meta.section);
+            const totalSelected = getTotalSelectedInBuilder();
+            const remaining = meta.requiredCount - totalSelected;
+
+            // Actualizar contador superior y botón confirmar
+            const badge = document.getElementById('builderCounterBadge');
+            badge.textContent = `${totalSelected} / ${meta.requiredCount}`;
+            if (totalSelected === meta.requiredCount) {
+                badge.className = "bg-[#25D366] text-white font-extrabold text-sm px-3 py-1 rounded-full";
+            } else {
+                badge.className = "bg-bordo text-white font-bold text-sm px-3 py-1 rounded-full";
+            }
+
+            const btnConfirm = document.getElementById('btnConfirmCombo');
+            btnConfirm.disabled = (totalSelected !== meta.requiredCount);
+
+            // Renderizar cada opción
+            const container = document.getElementById('builderOptionsList');
+            container.innerHTML = '';
+
+            optionsList.forEach(opt => {
+                const qty = currentSelections[opt] || 0;
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-3 rounded-2xl border-2 transition ${qty > 0 ? 'bg-white border-bordo shadow-sm' : 'bg-white/70 border-crema-border'}`;
+
+                const safeOpt = opt.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                row.innerHTML = `
+                    <span class="font-bold text-sm sm:text-base text-texto pr-2">${opt}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="changeOptionQty('${safeOpt}', -1)" class="w-8 h-8 rounded-full bg-crema-card hover:bg-crema-border text-bordo-dark font-extrabold flex items-center justify-center transition ${qty === 0 ? 'opacity-40' : ''}">
+                            <i class="fa-solid fa-minus text-xs"></i>
+                        </button>
+                        <span class="w-6 text-center font-extrabold text-base text-bordo-dark">${qty}</span>
+                        <button type="button" onclick="changeOptionQty('${safeOpt}', 1)" class="w-8 h-8 rounded-full bg-bordo hover:bg-bordo-light text-white font-extrabold flex items-center justify-center transition ${remaining === 0 ? 'opacity-40' : ''}">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function confirmComboToCart() {
+            const meta = CATALOG_META[currentBuilderKey];
+            const detailsArray = Object.entries(currentSelections).map(([name, qty]) => `${qty}x ${name}`);
+
+            cart.push({
+                id: Date.now(),
+                type: 'combo',
+                key: currentBuilderKey,
+                title: meta.title,
+                qty: 1,
+                details: detailsArray
+            });
+
+            closeBuilderModal();
+            updateCartUI();
+            showToast(`¡${meta.title} agregada al pedido!`);
+        }
+
+        // Agregar producto individual con precio propio al carrito
+        function addSingleProductToCart(prodId) {
+            const prod = customProducts.find(p => p.id === prodId);
+            if (!prod) return;
+
+            const existing = cart.find(item => item.type === 'single' && item.prodId === prodId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    id: Date.now(),
+                    type: 'single',
+                    prodId: prod.id,
+                    title: prod.name,
+                    unitPrice: prod.price,
+                    qty: 1,
+                    details: prod.desc ? [prod.desc] : [`Sección: ${SECTION_LABELS[prod.section]}`]
+                });
+            }
+            updateCartUI();
+            showToast(`¡${prod.name} agregado al pedido!`);
+        }
+
+        // ==========================================
+        // 4. CARRITO DE COMPRAS Y WHATSAPP
+        // ==========================================
+        function toggleCartModal() {
+            const modal = document.getElementById('cartModal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) {
+                updateCartUI();
+            }
+        }
+
+        function changeCartItemQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== id);
+            }
+            updateCartUI();
+        }
+
+        function removeCartItem(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function getItemSubtotal(item) {
+            if (item.type === 'combo') {
+                return (prices[item.key] || 0) * (item.qty || 1);
+            }
+            return (item.unitPrice || 0) * (item.qty || 1);
+        }
+
+        function updateCartUI() {
+            const totalUnitsCount = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+            const totalAmount = cart.reduce((sum, item) => sum + getItemSubtotal(item), 0);
+
+            // Actualizar contadores
+            document.getElementById('headerCartCount').textContent = totalUnitsCount;
+            document.getElementById('floatCartCount').textContent = totalUnitsCount;
+            document.getElementById('floatCartTotal').textContent = formatARS(totalAmount);
+            document.getElementById('cartModalTotal').textContent = formatARS(totalAmount);
+
+            // Mostrar/ocultar barra flotante inferior
+            const floatBar = document.getElementById('floatingCartBar');
+            if (totalUnitsCount > 0) {
+                floatBar.classList.remove('hidden');
+            } else {
+                floatBar.classList.add('hidden');
+            }
+
+            // Renderizar items dentro del modal
+            const container = document.getElementById('cartItemsContainer');
+            const customerForm = document.getElementById('customerForm');
+            const cartFooter = document.getElementById('cartFooter');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 space-y-3">
+                        <div class="text-5xl text-bordo/30"><i class="fa-solid fa-basket-shopping"></i></div>
+                        <p class="font-bold text-texto/70">Tu carrito está vacío.</p>
+                        <p class="text-xs text-texto/60">Elegí una promo de viandas, tartas, empanadas o platos individuales para empezar.</p>
+                    </div>
+                `;
+                customerForm.classList.add('hidden');
+                cartFooter.classList.add('hidden');
+                return;
+            }
+
+            customerForm.classList.remove('hidden');
+            cartFooter.classList.remove('hidden');
+            container.innerHTML = '';
+
+            cart.forEach((item, index) => {
+                const subtotal = getItemSubtotal(item);
+                const card = document.createElement('div');
+                card.className = "bg-white border-2 border-crema-border rounded-2xl p-3.5 shadow-sm relative";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold text-bordo uppercase">${item.type === 'combo' ? `Combo #${index + 1}` : 'Producto Individual'}</span>
+                            <h5 class="font-lobster text-xl text-bordo-dark">${item.title}</h5>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-bordo text-base">${formatARS(subtotal)}</span>
+                            <button onclick="removeCartItem(${item.id})" title="Eliminar" class="text-red-500 hover:text-red-700 p-1">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <ul class="mt-2 pt-2 border-t border-gray-100 text-xs sm:text-sm text-texto/85 space-y-0.5 font-semibold">
+                        ${item.details.map(d => `<li>• ${d}</li>`).join('')}
+                    </ul>
+                    <div class="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-end gap-2">
+                        <span class="text-xs font-bold text-texto/70">Cantidad:</span>
+                        <button onclick="changeCartItemQty(${item.id}, -1)" class="w-7 h-7 rounded-full bg-crema-card hover:bg-crema-border text-bordo-dark font-extrabold flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <span class="w-5 text-center font-extrabold text-sm text-bordo-dark">${item.qty}</span>
+                        <button onclick="changeCartItemQty(${item.id}, 1)" class="w-7 h-7 rounded-full bg-bordo hover:bg-bordo-light text-white font-extrabold flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function sendOrderToWhatsApp() {
+            const custName = document.getElementById('custName').value.trim();
+            if (!custName) {
+                showToast("Por favor ingresá tu nombre para el pedido");
+                document.getElementById('custName').focus();
+                return;
+            }
+
+            const custAddress = document.getElementById('custAddress').value.trim();
+            const custNotes = document.getElementById('custNotes').value.trim();
+            const totalAmount = cart.reduce((sum, item) => sum + getItemSubtotal(item), 0);
+
+            let message = `¡Hola *La Amanda*! 👋 Quisiera hacer el siguiente pedido de *Viandas de la Semana*:\n\n`;
+            message += `👤 *Cliente:* ${custName}\n`;
+            if (custAddress) message += `📍 *Entrega:* ${custAddress}\n`;
+            message += `📅 *Fecha de entrega:* A partir del miércoles 2/12\n\n`;
+            message += `🛒 *DETALLE DEL PEDIDO:*\n`;
+
+            cart.forEach((item, idx) => {
+                const subtotal = getItemSubtotal(item);
+                message += `\n*${idx + 1}. ${item.qty}x ${item.title}* (${formatARS(subtotal)})\n`;
+                item.details.forEach(det => {
+                    message += `   - ${det}\n`;
+                });
+            });
+
+            message += `\n💰 *TOTAL ESTIMADO: ${formatARS(totalAmount)}*\n`;
+            if (custNotes) message += `📝 *Aclaraciones:* ${custNotes}\n`;
+            message += `\n¡Muchas gracias!`;
+
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // Inicializar al cargar
+        renderPrices();
+        renderCustomProductsInMenu();
+        updateCartUI();
+    </script>
+</body>
+</html>
